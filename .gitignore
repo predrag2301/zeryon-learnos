@@ -1,0 +1,32 @@
+# ─── Node / UI ────────────────────────────────────────────────────────────────
+ui/node_modules/
+ui/dist/
+
+# Build sourcemaps (keep the bundle, skip the map in repo)
+plugins/zeryon-dashboard/dist/*.map
+
+# ─── WordPress ────────────────────────────────────────────────────────────────
+# (repo contains only ZERYON plugins, not a full WP install)
+wp-config.php
+wp-content/uploads/
+*.log
+
+# ─── macOS ────────────────────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+__MACOSX/
+
+# ─── IDEs ─────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── ZIP distribution (generated, not source) ─────────────────────────────────
+ZERYON-PLUGINS-ZIP/
+
+# ─── Env / secrets ────────────────────────────────────────────────────────────
+.env
+.env.*
+*.pem
+*.key

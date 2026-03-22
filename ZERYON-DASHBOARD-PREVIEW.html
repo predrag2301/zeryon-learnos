@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>ZERYON Dashboard — Preview</title>
+
+<!-- Inter font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- React + ReactDOM + Babel (CDN — no build step needed) -->
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin
+  onerror="document.getElementById('cdn-error').textContent='❌ React failed to load. Check internet connection.'"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin
+  onerror="document.getElementById('cdn-error').textContent='❌ ReactDOM failed to load. Check internet connection.'"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"
+  onerror="document.getElementById('cdn-error').textContent='❌ Babel failed to load. Check internet connection.'"></script>
+
+<!-- CDN guard: shows visible error if any library did not load -->
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  var missing = [];
+  if (typeof React === 'undefined')    missing.push('React');
+  if (typeof ReactDOM === 'undefined') missing.push('ReactDOM');
+  if (typeof Babel === 'undefined')    missing.push('Babel');
+  if (missing.length) {
+    var el = document.getElementById('cdn-error');
+    el.style.display = 'block';
+    el.textContent = '❌ CDN libraries failed to load: ' + missing.join(', ') + '. Make sure you have an internet connection and try refreshing the page.';
+  }
+});
+window.addEventListener('error', function(e) {
+  console.error('Global error:', e.message, e.filename, e.lineno);
+});
+</script>
+
+<style>
+/* ── ZERYON Design Token Registry ── */
+:root {
+  --surface-page:      #0f172a;
+  --surface-panel:     #1e293b;
+  --surface-elevated:  #293548;
+  --surface-overlay:   #334155;
+  --surface-hover:     #243044;
+  --surface-active:    #2d3f58;
+  --surface-sidebar:   #0f172a;
+  --surface-topbar:    #1e293b;
+  --surface-input:     #1a2744;
+  --surface-accent:    rgba(96,165,250,0.08);
+  --text-primary:      #f1f5f9;
+  --text-secondary:    #94a3b8;
+  --text-tertiary:     #64748b;
+  --text-disabled:     #475569;
+  --text-inverse:      #0f172a;
+  --text-link:         #60a5fa;
+  --text-accent:       #a78bfa;
+  --text-success:      #4ade80;
+  --text-warning:      #fbbf24;
+  --text-error:        #f87171;
+  --text-kpi:          #ffffff;
+  --border-default:    #334155;
+  --border-subtle:     #1e293b;
+  --border-strong:     #475569;
+  --border-focus:      #60a5fa;
+  --border-accent:     #a78bfa;
+  --border-success:    rgba(74,222,128,0.3);
+  --border-warning:    rgba(251,191,36,0.3);
+  --border-error:      rgba(248,113,113,0.3);
+  --status-success:         #22c55e;
+  --status-success-bg:      rgba(34,197,94,0.12);
+  --status-success-text:    #4ade80;
+  --status-warning:         #f59e0b;
+  --status-warning-bg:      rgba(245,158,11,0.12);
+  --status-warning-text:    #fbbf24;
+  --status-error:           #ef4444;
+  --status-error-bg:        rgba(239,68,68,0.12);
+  --status-error-text:      #f87171;
+  --status-info:            #60a5fa;
+  --status-info-bg:         rgba(96,165,250,0.12);
+  --status-neutral:         #94a3b8;
+  --status-neutral-bg:      rgba(148,163,184,0.12);
+  --chart-primary:          #60a5fa;
+  --chart-secondary:        #a78bfa;
+  --chart-tertiary:         #34d399;
+  --chart-quaternary:       #fb923c;
+  --chart-quinary:          #f472b6;
+  --chart-grid:             #1e293b;
+  --chart-axis:             #475569;
+  --chart-tooltip-bg:       #293548;
+  --chart-area-primary:     rgba(96,165,250,0.12);
+  --chart-series-3:         #34d399;
+  --chart-series-4:         #fb923c;
+  --spacing-1: 4px; --spacing-2: 8px; --spacing-3: 12px; --spacing-4: 16px;
+  --spacing-5: 20px; --spacing-6: 24px; --spacing-8: 32px; --spacing-10: 40px; --spacing-12: 48px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md:   0 4px 8px rgba(0,0,0,0.5);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,0.04) inset, 0 2px 8px rgba(0,0,0,0.4);
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --text-size-display: 32px; --text-size-h1: 24px; --text-size-h2: 20px; --text-size-h3: 16px;
+  --text-size-body-lg: 16px; --text-size-body: 14px; --text-size-body-sm: 13px;
+  --text-size-label: 12px; --text-size-caption: 11px; --text-size-kpi: 36px;
+  --font-weight-regular: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700;
+  --leading-tight: 1.2; --leading-normal: 1.5;
+  --layout-sidebar-width: 240px; --layout-topbar-height: 72px;
+  --layout-content-x: 32px; --layout-content-y: 24px; --layout-grid-gap: 16px;
+  --layout-kpi-row-height: 120px;
+  --transition-fast: 120ms ease; --transition-default: 200ms ease; --transition-slow: 350ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%; width: 100%;
+  background: var(--surface-page);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface-page); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* Skeleton animation */
+.z-skeleton {
+  background: linear-gradient(90deg, var(--surface-panel) 25%, var(--surface-elevated) 50%, var(--surface-panel) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* Chip variants */
+.chip { display:inline-flex; align-items:center; padding:2px 10px; border-radius:var(--radius-full); font-size:var(--text-size-caption); font-weight:var(--font-weight-medium); border:1px solid transparent; }
+.chip-success { background:var(--status-success-bg); color:var(--status-success); border-color:var(--border-success); }
+.chip-warning { background:var(--status-warning-bg); color:var(--status-warning); border-color:var(--border-warning); }
+.chip-error   { background:var(--status-error-bg);   color:var(--status-error);   border-color:var(--border-error); }
+.chip-info    { background:var(--status-info-bg);    color:var(--status-info); }
+.chip-neutral { background:var(--status-neutral-bg); color:var(--status-neutral); }
+
+/* Focus */
+*:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Screen switcher overlay (preview only) */
+#screen-switcher {
+  position:fixed; bottom:24px; right:24px; z-index:1000;
+  display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+}
+.screen-btn {
+  padding:8px 16px; border-radius:var(--radius-full);
+  background:var(--surface-elevated); border:1px solid var(--border-default);
+  color:var(--text-secondary); font-size:var(--text-size-caption);
+  font-weight:var(--font-weight-semibold); cursor:pointer;
+  font-family:var(--font-sans); transition:var(--transition-fast);
+  letter-spacing:0.04em;
+}
+.screen-btn:hover  { background:var(--surface-hover); color:var(--text-primary); border-color:var(--border-strong); }
+.screen-btn.active { background:var(--status-info-bg); border-color:var(--border-focus); color:var(--text-link); }
+</style>
+</head>
+<body>
+<!-- CDN error message — hidden by default, shown by the guard script above if CDNs fail -->
+<div id="cdn-error" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0f172a;color:#f87171;font-family:monospace;padding:40px;z-index:9999;font-size:16px;"></div>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback, useRef } = React;
+
+// ─── Error Boundary ───────────────────────────────────────────────────────────
+class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(e) { return { error: e }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:40, gap:16 }}>
+          <div style={{ width:56, height:56, borderRadius:12, background:'rgba(239,68,68,0.12)', border:'1px solid rgba(239,68,68,0.3)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:24 }}>⚠</div>
+          <div style={{ textAlign:'center' }}>
+            <div style={{ fontSize:16, fontWeight:600, color:'#f87171', marginBottom:8 }}>Screen Render Error</div>
+            <div style={{ fontSize:12, color:'#94a3b8', fontFamily:'monospace', background:'#1e293b', padding:'8px 16px', borderRadius:6, maxWidth:600 }}>{this.state.error.message}</div>
+          </div>
+          <button onClick={() => this.setState({ error:null })} style={{ padding:'8px 20px', borderRadius:8, border:'1px solid #334155', background:'transparent', color:'#60a5fa', cursor:'pointer', fontSize:13, fontFamily:'sans-serif' }}>
+            Retry
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+// ─── Inline SVG Chart Library ───────────────────────────────────────────────
+// Provides Recharts-compatible React components using SVG only
+
+const ChartComponents = {
+  ResponsiveContainer: ({ children, height=200, width="100%" }) => {
+    const containerRef = useRef(null);
+    const [dims, setDims] = useState({ w: 600, h: height });
+    useEffect(() => {
+      if (containerRef.current && typeof width === 'string') {
+        const w = containerRef.current.offsetWidth || 600;
+        setDims({ w, h: height });
+      }
+    }, [height, width]);
+    return (
+      <div ref={containerRef} style={{ width, height, display:'flex', alignItems:'center', justifyContent:'center' }}>
+        {React.cloneElement(children, { _width: dims.w, _height: dims.h })}
+      </div>
+    );
+  },
+
+  AreaChart: ({ data, children, margin, _width=600, _height=200 }) => {
+    const childArray = React.Children.toArray(children);
+    const areaChild = childArray.find(c => c?.type?.name === 'Area');
+    const lineChildren = childArray.filter(c => c?.type?.name === 'Line');
+    const xAxisChild = childArray.find(c => c?.type?.name === 'XAxis');
+    const yAxisChild = childArray.find(c => c?.type?.name === 'YAxis');
+    const refLineChild = childArray.find(c => c?.type?.name === 'ReferenceLine');
+
+    const m = margin || { top:8, right:16, bottom:0, left:0 };
+    const w = _width - m.left - m.right;
+    const h = _height - m.top - m.bottom;
+
+    if (!data || data.length === 0) return null;
+
+    const xKey = xAxisChild?.props?.dataKey || Object.keys(data[0])[0];
+    const yMin = 0, yMax = 100;
+    const xScale = (i) => (i / (data.length - 1)) * w;
+    const yScale = (v) => h - ((v - yMin) / (yMax - yMin)) * h;
+
+    const areaPoints = data.map((d, i) => [xScale(i), yScale(d[areaChild?.props?.dataKey || 'value'] || 0)]);
+    const areaPath = `M${areaPoints.map(p => p.join(',')).join(' L')} L${w},${h} L0,${h} Z`;
+    const areaStroke = areaChild?.props?.stroke || '#60a5fa';
+
+    return (
+      <svg viewBox={`0 0 ${_width} ${_height}`} style={{ width:'100%', height:'100%' }}>
+        <g transform={`translate(${m.left},${m.top})`}>
+          <path d={areaPath} fill={areaStroke} opacity={0.12} stroke="none"/>
+          {areaPoints.map((p, i) => i < areaPoints.length - 1 && (
+            <line key={`area-${i}`} x1={p[0]} y1={p[1]} x2={areaPoints[i+1][0]} y2={areaPoints[i+1][1]} stroke={areaStroke} strokeWidth={areaChild?.props?.strokeWidth || 2}/>
+          ))}
+          {lineChildren.map((lc, li) => {
+            const linePoints = data.map((d, i) => [xScale(i), yScale(d[lc.props.dataKey] || 0)]).filter(p => !isNaN(p[1]));
+            return (
+              <g key={li}>
+                {linePoints.map((p, i) => i < linePoints.length - 1 && (
+                  <line key={`line-${li}-${i}`} x1={p[0]} y1={p[1]} x2={linePoints[i+1][0]} y2={linePoints[i+1][1]} stroke={lc.props.stroke} strokeWidth={lc.props.strokeWidth || 2} strokeDasharray={lc.props.strokeDasharray}/>
+                ))}
+              </g>
+            );
+          })}
+          {refLineChild && refLineChild.props.x && (
+            <line x1={xScale(data.findIndex(d => d[xKey] === refLineChild.props.x))} y1={0} x2={xScale(data.findIndex(d => d[xKey] === refLineChild.props.x))} y2={h} stroke={refLineChild.props.stroke} strokeDasharray={refLineChild.props.strokeDasharray}/>
+          )}
+          <line x1={0} y1={h} x2={w} y2={h} stroke="#1e293b" strokeWidth={1}/>
+          <line x1={0} y1={0} x2={0} y2={h} stroke="#1e293b" strokeWidth={1}/>
+        </g>
+      </svg>
+    );
+  },
+
+  LineChart: function(props) { return ChartComponents.AreaChart(props); },
+
+  BarChart: ({ data, children, layout, margin, _width=600, _height=200 }) => {
+    const childArray = React.Children.toArray(children);
+    const barChildren = childArray.filter(c => c?.type?.name === 'Bar');
+    const xAxisChild = childArray.find(c => c?.type?.name === 'XAxis');
+    const yAxisChild = childArray.find(c => c?.type?.name === 'YAxis');
+    const refLineChild = childArray.find(c => c?.type?.name === 'ReferenceLine');
+
+    const m = margin || { top:0, right:16, bottom:0, left:0 };
+    const w = _width - m.left - m.right;
+    const h = _height - m.top - m.bottom;
+
+    if (!data || data.length === 0) return null;
+
+    const isHorizontal = layout === 'vertical';
+    const categoryKey = isHorizontal ? yAxisChild?.props?.dataKey : xAxisChild?.props?.dataKey;
+    const barW = isHorizontal ? (h / data.length) * 0.7 : (w / data.length) * 0.6;
+
+    return (
+      <svg viewBox={`0 0 ${_width} ${_height}`} style={{ width:'100%', height:'100%' }}>
+        <g transform={`translate(${m.left},${m.top})`}>
+          {isHorizontal ? (
+            <>
+              {data.map((d, i) => {
+                const y = (i / data.length) * h + (h / data.length) * 0.15;
+                return barChildren.map((bc, bi) => {
+                  const val = d[bc.props.dataKey] || 0;
+                  const barH = (val / 100) * (w * 0.8);
+                  return <rect key={`bar-${i}-${bi}`} x={5} y={y + bi * (barW / barChildren.length)} width={barH} height={barW / barChildren.length} fill={bc.props.fill} opacity={bc.props.opacity || 1}/>;
+                });
+              })}
+              {refLineChild && <line x1={refLineChild.props.x} y1={0} x2={refLineChild.props.x} y2={h} stroke={refLineChild.props.stroke} strokeDasharray={refLineChild.props.strokeDasharray}/>}
+            </>
+          ) : (
+            <>
+              {data.map((d, i) => {
+                const x = (i / data.length) * w;
+                return barChildren.map((bc, bi) => {
+                  const val = d[bc.props.dataKey] || 0;
+                  const barH = (val / 100) * (h * 0.8);
+                  return <rect key={`bar-${i}-${bi}`} x={x + bi * (barW / barChildren.length)} y={h - barH} width={barW / barChildren.length} height={barH} fill={bc.props.fill} opacity={bc.props.opacity || 1}/>;
+                });
+              })}
+            </>
+          )}
+          <line x1={0} y1={isHorizontal ? 0 : h} x2={isHorizontal ? w : 0} y2={isHorizontal ? h : h} stroke="#1e293b" strokeWidth={1}/>
+        </g>
+      </svg>
+    );
+  },
+
+  PieChart: ({ children, _width=600, _height=200 }) => {
+    const pieChild = React.Children.toArray(children).find(c => c?.type?.name === 'Pie');
+    const cellChildren = React.Children.toArray(children).filter(c => c?.type?.name === 'Cell');
+
+    if (!pieChild) return null;
+
+    const data = pieChild.props.data || [];
+    const cx = parseInt(pieChild.props.cx) || _width / 2;
+    const cy = parseInt(pieChild.props.cy) || _height / 2;
+    const inner = pieChild.props.innerRadius || 0;
+    const outer = pieChild.props.outerRadius || 80;
+
+    const total = data.reduce((sum, d) => sum + d[pieChild.props.dataKey], 0);
+    let angle = -90;
+
+    return (
+      <svg viewBox={`0 0 ${_width} ${_height}`} style={{ width:'100%', height:'100%' }}>
+        {data.map((d, i) => {
+          const sliceAngle = (d[pieChild.props.dataKey] / total) * 360;
+          const x1 = cx + outer * Math.cos((angle * Math.PI) / 180);
+          const y1 = cy + outer * Math.sin((angle * Math.PI) / 180);
+          const x2 = cx + outer * Math.cos(((angle + sliceAngle) * Math.PI) / 180);
+          const y2 = cy + outer * Math.sin(((angle + sliceAngle) * Math.PI) / 180);
+          const largeArc = sliceAngle > 180 ? 1 : 0;
+          const path = inner > 0
+            ? `M${cx + inner * Math.cos((angle * Math.PI) / 180)},${cy + inner * Math.sin((angle * Math.PI) / 180)} L${x1},${y1} A${outer},${outer} 0 ${largeArc} 1 ${x2},${y2} L${cx + inner * Math.cos(((angle + sliceAngle) * Math.PI) / 180)},${cy + inner * Math.sin(((angle + sliceAngle) * Math.PI) / 180)} Z`
+            : `M${cx},${cy} L${x1},${y1} A${outer},${outer} 0 ${largeArc} 1 ${x2},${y2} Z`;
+          const fill = cellChildren[i]?.props?.fill || d.color || '#60a5fa';
+          angle += sliceAngle;
+          return <path key={i} d={path} fill={fill} stroke="none"/>;
+        })}
+      </svg>
+    );
+  },
+
+  Area: () => null,
+  Line: () => null,
+  Bar: () => null,
+  Pie: () => null,
+  Cell: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
+  CartesianGrid: () => null,
+  Tooltip: () => null,
+  Legend: () => null,
+  ReferenceLine: () => null,
+};
+
+// Assign to window for backward compatibility
+const { ResponsiveContainer, AreaChart, LineChart, BarChart, PieChart, Area, Line, Bar, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine } = ChartComponents;
+
+// ─── Token constants ─────────────────────────────────────────────────────────
+const T = {
+  chart:   { primary:'#60a5fa', secondary:'#a78bfa', tertiary:'#34d399', quaternary:'#fb923c', quinary:'#f472b6', grid:'#1e293b', axis:'#475569', tooltipBg:'#293548', areaPrimary:'rgba(96,165,250,0.12)' },
+  text:    { primary:'#f1f5f9', secondary:'#94a3b8', tertiary:'#64748b', kpi:'#ffffff', success:'#4ade80', warning:'#fbbf24', error:'#f87171', link:'#60a5fa' },
+  surface: { panel:'#1e293b', elevated:'#293548', hover:'#243044', accent:'rgba(96,165,250,0.08)' },
+  border:  { default:'#334155', subtle:'#1e293b', strong:'#475569', success:'rgba(74,222,128,0.3)', warning:'rgba(251,191,36,0.3)', error:'rgba(248,113,113,0.3)' },
+  status:  { success:'#22c55e', successBg:'rgba(34,197,94,0.12)', warning:'#f59e0b', warningBg:'rgba(245,158,11,0.12)', error:'#ef4444', errorBg:'rgba(239,68,68,0.12)', info:'#60a5fa', infoBg:'rgba(96,165,250,0.12)', neutral:'#94a3b8', neutralBg:'rgba(148,163,184,0.12)' },
+  radius:  { sm:4, md:8, lg:12, xl:16, full:9999 },
+  spacing: { 1:4, 2:8, 3:12, 4:16, 5:20, 6:24, 8:32 },
+};
+
+// Full token values (for TSX-ported screen components)
+const tokens = {
+  surface: { page: '#0f172a', panel: '#1e293b', elevated: '#293548', overlay: '#334155', hover: '#243044', active: '#2d3f58', sidebar: '#0f172a', topbar: '#1e293b', input: '#1a2744', accent: 'rgba(96, 165, 250, 0.08)' },
+  text: { primary: '#f1f5f9', secondary: '#94a3b8', tertiary: '#64748b', disabled: '#475569', inverse: '#0f172a', link: '#60a5fa', accent: '#a78bfa', success: '#4ade80', warning: '#fbbf24', error: '#f87171', kpi: '#ffffff' },
+  border: { default: '#334155', subtle: '#1e293b', strong: '#475569', focus: '#60a5fa', accent: '#a78bfa', success: 'rgba(74, 222, 128, 0.3)', warning: 'rgba(251, 191, 36, 0.3)', error: 'rgba(248, 113, 113, 0.3)' },
+  status: {
+    success: { base: '#22c55e', bg: 'rgba(34, 197, 94, 0.12)', strong: '#16a34a' },
+    warning: { base: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)', strong: '#d97706' },
+    error:   { base: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)', strong: '#dc2626' },
+    info:    { base: '#60a5fa', bg: 'rgba(96, 165, 250, 0.12)', strong: '#3b82f6' },
+    neutral: { base: '#94a3b8', bg: 'rgba(148, 163, 184, 0.12)' },
+  },
+  chart: { primary: '#60a5fa', secondary: '#a78bfa', tertiary: '#34d399', quaternary: '#fb923c', quinary: '#f472b6', grid: '#1e293b', axis: '#475569', tooltipBg: '#293548', areaPrimary: 'rgba(96, 165, 250, 0.12)', series: ['#60a5fa', '#a78bfa', '#34d399', '#fb923c', '#f472b6'] },
+  spacing: { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 },
+  radius: { sm: 4, md: 6, lg: 8, xl: 12, '2xl': 16, full: 9999 },
+  typography: { size: { caption: 11, label: 12, bodySm: 13, body: 14, bodyLg: 15, h3: 15, h2: 18, h1: 24 }, weight: { regular: 400, medium: 500, semibold: 600, bold: 700 } },
+};
+
+// ─── Shared primitives ────────────────────────────────────────────────────────
+
+function Card({ children, style={}, noPadding=false }) {
+  return (
+    <div style={{ background:'var(--surface-panel)', border:'1px solid var(--border-default)', borderRadius:'var(--radius-lg)', boxShadow:'var(--shadow-panel)', padding: noPadding ? 0 : 'var(--spacing-6)', overflow:'hidden', ...style }}>
+      {children}
+    </div>
+  );
+}
+
+function CardHeader({ title, subtitle, badge, action }) {
+  return (
+    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'var(--spacing-5)' }}>
+      <div>
+        <div style={{ display:'flex', alignItems:'center', gap:'var(--spacing-2)' }}>
+          <h3 style={{ margin:0, fontSize:'var(--text-size-h3)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-primary)', lineHeight:'var(--leading-tight)' }}>{title}</h3>
+          {badge}
+        </div>
+        {subtitle && <p style={{ margin:'4px 0 0', fontSize:'var(--text-size-caption)', color:'var(--text-tertiary)' }}>{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function Skeleton({ width='100%', height=12, style={} }) {
+  return <div className="z-skeleton" style={{ width, height, borderRadius:'var(--radius-md)', ...style }} />;
+}
+
+function SkeletonRows({ rows=3, height=40, gap=12 }) {
+  return <div style={{ display:'flex', flexDirection:'column', gap }}>{Array.from({length:rows}).map((_,i) => <Skeleton key={i} height={height} style={{ opacity: 1 - i*0.15 }} />)}</div>;
+}
+
+function SkeletonChart({ height=200 }) {
+  return <Skeleton height={height} />;
+}
+
+function EmptyState({ message='No data available', icon='data' }) {
+  return (
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'var(--spacing-3)', color:'var(--text-tertiary)', fontSize:'var(--text-size-body-sm)', padding:'var(--spacing-12) var(--spacing-8)' }}>
+      <svg width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      {message}
+    </div>
+  );
+}
+
+function ErrorState({ message='Failed to load data' }) {
+  return (
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:8, padding:24, color: tokens.text.error }}>
+      <div style={{ fontSize:20 }}>⚠</div>
+      <div style={{ fontSize:13, textAlign:'center' }}>{message}</div>
+    </div>
+  );
+}
+
+function Chip({ label, variant='neutral' }) {
+  return <span className={`chip chip-${variant}`}>{label}</span>;
+}
+
+function CountBadge({ count, variant='warning' }) {
+  const bg = variant === 'warning' ? 'var(--status-warning-bg)' : 'var(--status-info-bg)';
+  const color = variant === 'warning' ? 'var(--status-warning)' : 'var(--status-info)';
+  return <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', minWidth:20, height:20, padding:'0 6px', background:bg, color, borderRadius:'var(--radius-full)', fontSize:'var(--text-size-caption)', fontWeight:'var(--font-weight-bold)' }}>{count}</span>;
+}
+
+// ─── Custom Tooltip ───────────────────────────────────────────────────────────
+function ZTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{ background:T.chart.tooltipBg, border:`1px solid ${T.border.default}`, borderRadius:T.radius.md, padding:'10px 14px', fontSize:13 }}>
+      <div style={{ color:T.text.secondary, marginBottom:4, fontSize:11 }}>{label}</div>
+      {payload.map(e => <div key={e.dataKey} style={{ color:e.color, fontWeight:500 }}>{e.name}: {typeof e.value==='number' ? (e.value % 1 === 0 ? e.value : e.value.toFixed(1)) : e.value}{e.name?.includes('%') || e.name?.includes('Completion') || e.name?.includes('ROI') ? '%' : ''}</div>)}
+    </div>
+  );
+}
+
+// ─── KPI Tile ─────────────────────────────────────────────────────────────────
+const ACCENT_COLORS = { success:T.status.success, warning:T.status.warning, error:T.status.error, info:T.status.info, neutral:T.status.neutral };
+const TREND_COLORS  = { up:T.text.success, down:T.text.error, flat:T.text.tertiary };
+const TREND_BG      = { up:T.status.successBg, down:T.status.errorBg, flat:T.status.neutralBg };
+const TREND_ICONS   = { up:'↑', down:'↓', flat:'→' };
+
+function KpiTile({ label, value, delta, trend='flat', subtitle, accent='info', isLoading=false, isEmpty=false, isError=false }) {
+  const accentColor = ACCENT_COLORS[accent];
+  const base = { flex:'1 1 0', minWidth:0, height:'var(--layout-kpi-row-height)', background:'var(--surface-panel)', border:`1px solid ${isError ? T.status.error : T.border.default}`, borderLeft:`3px solid ${isError ? T.status.error : accentColor}`, borderRadius:'var(--radius-lg)', boxShadow:'var(--shadow-panel)', padding:'var(--spacing-5) var(--spacing-6)', display:'flex', flexDirection:'column', justifyContent:'space-between' };
+  if (isLoading) return <div style={base}><Skeleton width="55%" height={10}/><Skeleton width="45%" height={32}/><Skeleton width="70%" height={10}/></div>;
+  if (isError)   return <div style={base}><div style={{ fontSize:11, color:'var(--text-tertiary)', textTransform:'uppercase', letterSpacing:'0.06em', fontWeight:600 }}>{label}</div><div style={{ fontSize:'var(--text-size-h1)', fontWeight:700, color:'var(--text-error)' }}>—</div><div style={{ fontSize:11, color:T.text.error }}>Failed to load</div></div>;
+  if (isEmpty)   return <div style={base}><div style={{ fontSize:11, color:'var(--text-tertiary)', textTransform:'uppercase', letterSpacing:'0.06em', fontWeight:600 }}>{label}</div><div style={{ fontSize:'var(--text-size-h1)', fontWeight:700, color:'var(--text-disabled)' }}>N/A</div><div style={{ fontSize:11, color:'var(--text-tertiary)' }}>Insufficient data</div></div>;
+  return (
+    <div style={base}>
+      <div style={{ fontSize:11, fontWeight:600, color:'var(--text-secondary)', textTransform:'uppercase', letterSpacing:'0.06em' }}>{label}</div>
+      <div style={{ fontSize:'var(--text-size-kpi)', fontWeight:700, color:'var(--text-kpi)', lineHeight:1.2 }}>{value ?? '—'}</div>
+      <div style={{ display:'flex', flexDirection:'column', gap:2 }}>
+        {delta && <div style={{ display:'inline-flex', alignItems:'center', gap:4, alignSelf:'flex-start', padding:'2px 8px', background:TREND_BG[trend], borderRadius:'var(--radius-full)', fontSize:11, color:TREND_COLORS[trend], fontWeight:500 }}><span style={{ fontSize:10 }}>{TREND_ICONS[trend]}</span>{delta}</div>}
+        {subtitle && <div style={{ fontSize:11, color:'var(--text-tertiary)', fontFamily:'var(--font-mono)' }}>{subtitle}</div>}
+      </div>
+    </div>
+  );
+}
+
+function KpiRow({ children }) {
+  return <div style={{ display:'flex', gap:'var(--layout-grid-gap)', width:'100%' }}>{children}</div>;
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────────────────
+const NAV = [
+  { group:'Analytics', items:[{ id:'overview', label:'Overview', icon:'🏠' },{ id:'roi', label:'ROI Analysis', icon:'📈' },{ id:'training', label:'Training', icon:'🎓' },{ id:'teams', label:'Teams', icon:'👥' }] },
+  { group:'System',    items:[{ id:'cohorts', label:'Cohorts', icon:'📈' },{ id:'gdpr', label:'GDPR', icon:'🔒' }] },
+];
+
+function Sidebar({ active, onNav, user }) {
+  return (
+    <aside style={{ width:'var(--layout-sidebar-width)', minWidth:'var(--layout-sidebar-width)', height:'100vh', position:'fixed', top:0, left:0, background:'var(--surface-sidebar)', borderRight:'1px solid var(--border-subtle)', display:'flex', flexDirection:'column', zIndex:50 }}>
+      {/* Logo */}
+      <div style={{ padding:'0 var(--spacing-6)', height:'var(--layout-topbar-height)', display:'flex', alignItems:'center', borderBottom:'1px solid var(--border-subtle)', flexShrink:0 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:'var(--spacing-3)' }}>
+          <div style={{ width:28, height:28, background:'linear-gradient(135deg,#60a5fa,#a78bfa)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center' }}>
+            <span style={{ color:'#fff', fontSize:12, fontWeight:700, fontFamily:'var(--font-mono)' }}>Z</span>
+          </div>
+          <div>
+            <div style={{ color:'var(--text-primary)', fontSize:16, fontWeight:700, letterSpacing:'0.04em' }}>ZERYON</div>
+            <div style={{ color:'var(--text-tertiary)', fontSize:11, letterSpacing:'0.06em' }}>LearnOS v1.0</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav style={{ flex:1, overflowY:'auto', padding:'var(--spacing-4) 0' }}>
+        {NAV.map(({ group, items }) => (
+          <div key={group} style={{ marginBottom:'var(--spacing-2)' }}>
+            <div style={{ padding:'16px 24px 8px', fontSize:11, fontWeight:600, color:'var(--text-tertiary)', letterSpacing:'0.08em', textTransform:'uppercase' }}>{group}</div>
+            {items.map(item => {
+              const isActive = active === item.id;
+              return (
+                <button key={item.id} onClick={() => onNav(item.id)} style={{ width:'calc(100% - 24px)', margin:'1px 12px', display:'flex', alignItems:'center', gap:12, padding:'10px 16px', borderRadius:8, border:`1px solid ${isActive ? T.border.accent : 'transparent'}`, borderLeft:`3px solid ${isActive ? T.border.accent : 'transparent'}`, background:isActive ? T.surface.accent : 'transparent', cursor:'pointer', textAlign:'left', fontFamily:'var(--font-sans)' }}
+                  onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = T.surface.hover; }}
+                  onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
+                >
+                  <span style={{ fontSize:14 }}>{item.icon}</span>
+                  <span style={{ fontSize:14, fontWeight:isActive?600:400, color:isActive?'var(--text-primary)':'var(--text-secondary)' }}>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      {/* User */}
+      <div style={{ padding:'var(--spacing-4) var(--spacing-5)', borderTop:'1px solid var(--border-subtle)', display:'flex', alignItems:'center', gap:12, flexShrink:0 }}>
+        <div style={{ width:32, height:32, borderRadius:'var(--radius-full)', background:'linear-gradient(135deg,#60a5fa,#a78bfa)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:700, color:'#fff', flexShrink:0 }}>{user.initials}</div>
+        <div style={{ overflow:'hidden' }}>
+          <div style={{ fontSize:13, fontWeight:500, color:'var(--text-primary)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{user.name}</div>
+          <div style={{ fontSize:11, color:'var(--text-tertiary)' }}>{user.role}</div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+// ─── Topbar ───────────────────────────────────────────────────────────────────
+function Topbar({ title, screenTitle, onRefresh, isRefreshing, badge, teamBadge, filters, onFilterChange, onExport }) {
+  const [period, setPeriod] = useState('30d');
+  const displayTitle = screenTitle || title || 'Dashboard';
+
+  return (
+    <header style={{ height:'var(--layout-topbar-height)', background:'var(--surface-topbar)', borderBottom:'1px solid var(--border-subtle)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 var(--spacing-8)', position:'sticky', top:0, zIndex:40, gap:'var(--spacing-4)' }}>
+      <div style={{ display:'flex', alignItems:'center', gap:'var(--spacing-4)', flexShrink:0 }}>
+        <div style={{ fontSize:'var(--text-size-h3)', fontWeight:600, color:'var(--text-primary)' }}>{displayTitle}</div>
+        {(badge || teamBadge) && <div style={{ display:'flex', alignItems:'center', gap:8, padding:'3px 12px 3px 8px', background:'var(--surface-elevated)', border:'1px solid var(--border-accent)', borderRadius:'var(--radius-full)', color:'var(--text-accent)', fontSize:12, fontWeight:600 }}>👥 {badge || teamBadge}</div>}
+      </div>
+      <div style={{ display:'flex', gap:'var(--spacing-3)', alignItems:'center', flex:1, justifyContent:'center' }}>
+        {['30d','90d','6m','12m'].map(p => (
+          <button key={p} onClick={() => setPeriod(p)} style={{ padding:'0 12px', height:34, background: period===p ? 'var(--status-info-bg)' : 'var(--surface-input)', border:`1px solid ${period===p ? T.status.info : T.border.default}`, borderRadius:'var(--radius-md)', color: period===p ? 'var(--text-link)' : 'var(--text-secondary)', fontSize:13, cursor:'pointer', fontFamily:'var(--font-sans)', fontWeight: period===p ? 600 : 400 }}>{p === '30d' ? 'Last 30d' : p === '90d' ? 'Last 90d' : p === '6m' ? '6 months' : '12 months'}</button>
+        ))}
+      </div>
+      <div style={{ display:'flex', gap:8, flexShrink:0 }}>
+        <button onClick={onRefresh} style={{ display:'flex', alignItems:'center', gap:6, padding:'0 12px', height:34, background:'transparent', border:'1px solid var(--border-default)', borderRadius:'var(--radius-md)', color:'var(--text-secondary)', fontSize:12, cursor:'pointer', fontFamily:'var(--font-sans)' }}>
+          <span style={{ display:'inline-block', animation: isRefreshing ? 'z-spin 0.8s linear infinite' : 'none' }}>↻</span> Refresh
+        </button>
+      </div>
+    </header>
+  );
+}
+
+// ─── Mock Data ────────────────────────────────────────────────────────────────
+const TREND_DATA = [
+  {period:'Jan',roi:98,completion:68},{period:'Feb',roi:112,completion:71},{period:'Mar',roi:119,completion:73},
+  {period:'Apr',roi:108,completion:70},{period:'May',roi:127,completion:74},{period:'Jun',roi:134,completion:76},
+  {period:'Jul',roi:131,completion:75},{period:'Aug',roi:138,completion:77},{period:'Sep',roi:142,completion:78.3},
+];
+const RANKING_DATA = [
+  {rank:1,name:'Advanced Sales Techniques',roi:218},{rank:2,name:'Leadership Fundamentals',roi:187},
+  {rank:3,name:'Customer Success Mastery',roi:164},{rank:4,name:'Data-Driven Decision Making',roi:142},{rank:5,name:'Agile Project Management',roi:128},
+];
+const RECS = [
+  {severity:'LOW_COMPLETION',label:'Low Completion',training:'Compliance Basics 2024'},
+  {severity:'NEGATIVE_KPI_IMPACT',label:'Negative KPI',training:'Old Process Training'},
+  {severity:'HIGH_ROI',label:'High ROI',training:'Sales Techniques Pro'},
+];
+const TABLE_DATA = [
+  {id:'1',name:'Advanced Sales Techniques',dept:'Sales',completion:94,roi:218,kpi:22.4,learners:48,status:'on_track'},
+  {id:'2',name:'Leadership Fundamentals',dept:'Mgmt',completion:88,roi:187,kpi:18.1,learners:24,status:'on_track'},
+  {id:'3',name:'Customer Success Mastery',dept:'CS',completion:79,roi:164,kpi:15.6,learners:62,status:'on_track'},
+  {id:'4',name:'Data-Driven Decisions',dept:'Analytics',completion:71,roi:142,kpi:12.3,learners:35,status:'on_track'},
+  {id:'5',name:'Agile Project Management',dept:'Eng',completion:66,roi:128,kpi:10.8,learners:41,status:'at_risk'},
+  {id:'6',name:'Compliance Basics 2024',dept:'All',completion:41,roi:52,kpi:3.2,learners:220,status:'critical'},
+  {id:'7',name:'Old Process Training',dept:'Ops',completion:55,roi:-12,kpi:-4.1,learners:18,status:'at_risk'},
+];
+const DEPT_DATA = [
+  {dept:'Sales',completion:94,target:85},{dept:'Management',completion:88,target:85},{dept:'Customer Success',completion:79,target:80},
+  {dept:'Engineering',completion:74,target:80},{dept:'Analytics',completion:71,target:75},{dept:'Operations',completion:63,target:75},
+];
+const STATUS_PIE = [
+  {name:'On Track',value:28,color:T.status.success},{name:'Completed',value:9,color:T.chart.tertiary},
+  {name:'At Risk',value:5,color:T.status.warning},{name:'Critical',value:3,color:T.status.error},{name:'Not Started',value:2,color:T.status.neutral},
+];
+const KPI_TREND = [
+  {w:'Wk -4',delta:0},{w:'Wk -3',delta:1.2},{w:'Wk -2',delta:-0.8},{w:'Training',delta:0},
+  {w:'Wk+1',delta:4.1},{w:'Wk+2',delta:8.7},{w:'Wk+3',delta:12.4},{w:'Wk+4',delta:16.2},{w:'Wk+5',delta:18.9},{w:'Wk+6',delta:22.4},
+];
+const ATTRIBUTION = [
+  {kpi:'Revenue per Rep',weight:40,factor:1200,benefit:42300},{kpi:'Deal Close Rate',weight:30,factor:950,benefit:24800},
+  {kpi:'Avg Deal Size',weight:20,factor:680,benefit:12400},{kpi:'Customer Ret. Rate',weight:10,factor:480,benefit:4700},
+];
+const TEAM_TREND = [
+  {p:'Jan',team:68,org:64},{p:'Feb',team:72,org:66},{p:'Mar',team:75.4,org:68},{p:'Apr',team:71.2,org:69},
+  {p:'May',team:77.8,org:71},{p:'Jun',team:80.1,org:73},{p:'Jul',team:81.5,org:74},{p:'Aug',team:82.9,org:75},{p:'Sep',team:83.4,org:76},
+];
+const MEMBERS = [
+  {rank:1,name:'Sarah Chen',initials:'SC',completion:97},{rank:2,name:'Marcus Weber',initials:'MW',completion:94},
+  {rank:3,name:'Lena Müller',initials:'LM',completion:91},{rank:4,name:'Tom Kowalski',initials:'TK',completion:88},
+  {rank:5,name:'Ana Rodriguez',initials:'AR',completion:84},{rank:6,name:'James Mitchell',initials:'JM',completion:79},
+  {rank:7,name:'Priya Sharma',initials:'PS',completion:71},{rank:8,name:'David Park',initials:'DP',completion:58},
+];
+
+const SEV_COLOR = {LOW_COMPLETION:T.status.warning,NEGATIVE_KPI_IMPACT:T.status.error,HIGH_ROI:T.status.success,LOW_ROI:T.status.warning,OVER_TIME:T.status.info};
+const STATUS_MAP = {on_track:'success',at_risk:'warning',critical:'error'};
+const STATUS_LABEL = {on_track:'On Track',at_risk:'At Risk',critical:'Critical'};
+
+// ─── Executive Dashboard ──────────────────────────────────────────────────────
+function ExecutiveDashboard() {
+  const [loading, setLoading] = useState(true);
+  const [refresh, setRefresh] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  const handleRefresh = () => {
+    setRefresh(true); setLoading(true);
+    setTimeout(() => { setLoading(false); setRefresh(false); }, 900);
+  };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1 }}>
+      <Topbar title="Overview" onRefresh={handleRefresh} isRefreshing={refresh} />
+      <main style={{ flex:1, padding:'var(--layout-content-y) var(--layout-content-x)', display:'flex', flexDirection:'column', gap:'var(--layout-grid-gap)', overflowY:'auto' }}>
+
+        {/* KPI Row */}
+        <KpiRow>
+          <KpiTile label="ROI Score"       value="142%" delta="+18.4% vs prev" trend="up"  subtitle="((Benefit − Cost) / Cost) × 100" accent="success" isLoading={loading} />
+          <KpiTile label="Completion Rate" value="78.3%" delta="+5.2% vs prev"  trend="up"  accent="success" isLoading={loading} />
+          <KpiTile label="Avg KPI Delta"   value="+12.6" delta="Normalized (0–100)"           accent="info"    isLoading={loading} />
+          <KpiTile label="Active Learners" value="1,247" delta="+89 this period" trend="up"  accent="info"    isLoading={loading} />
+        </KpiRow>
+
+        {/* Row 2 */}
+        <div style={{ display:'flex', gap:'var(--layout-grid-gap)' }}>
+          {/* ROI Trend Chart */}
+          <Card style={{ flex:'2 1 0', height:340 }}>
+            <CardHeader title="ROI Trend" subtitle="Rolling average over selected period" />
+            {loading ? <SkeletonChart height={230} /> : (
+              <ResponsiveContainer width="100%" height={230}>
+                <AreaChart data={TREND_DATA} margin={{ top:8, right:16, bottom:0, left:0 }}>
+                  <defs>
+                    <linearGradient id="roiG" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%"  stopColor={T.chart.primary} stopOpacity={0.2}/>
+                      <stop offset="95%" stopColor={T.chart.primary} stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke={T.chart.grid} strokeDasharray="3 3" vertical={false}/>
+                  <XAxis dataKey="period" tick={{ fill:T.chart.axis, fontSize:11 }} axisLine={{ stroke:T.chart.grid }} tickLine={false}/>
+                  <YAxis tick={{ fill:T.chart.axis, fontSize:11 }} axisLine={false} tickLine={false} tickFormatter={v=>`${v}%`}/>
+                  <Tooltip content={<ZTooltip/>}/>
+                  <Legend wrapperStyle={{ fontSize:11, paddingTop:8 }}/>
+                  <Area type="monotone" dataKey="roi" name="ROI %" stroke={T.chart.primary} strokeWidth={2} fill="url(#roiG)" dot={false} activeDot={{ r:4 }}/>
+                  <Line type="monotone" dataKey="completion" name="Completion %" stroke={T.chart.secondary} strokeWidth={2} strokeDasharray="4 4" dot={false}/>
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </Card>
+
+          {/* Ranking List */}
+          <Card style={{ flex:'1 1 0', height:340 }}>
+            <CardHeader title="Top Trainings" subtitle="Ranked by ROI score" />
+            {loading ? <SkeletonRows rows={5} height={44} gap={8}/> : (
+              <div>
+                {RANKING_DATA.map((item,i) => (
+                  <div key={item.rank} style={{ display:'flex', alignItems:'center', gap:12, padding:'8px 0', borderBottom: i < RANKING_DATA.length-1 ? '1px solid var(--border-subtle)' : 'none' }}>
+                    <div style={{ width:24, height:24, borderRadius:'var(--radius-full)', background: item.rank===1 ? T.status.successBg : T.surface.elevated, display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:700, color: item.rank===1 ? T.text.success : T.text.secondary, flexShrink:0 }}>{item.rank}</div>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <div style={{ fontSize:13, fontWeight:500, color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', marginBottom:4 }}>{item.name}</div>
+                      <div style={{ height:4, borderRadius:'var(--radius-full)', background:T.surface.elevated, overflow:'hidden' }}>
+                        <div style={{ height:'100%', width:`${(item.roi/218)*100}%`, background:T.chart.primary, borderRadius:'var(--radius-full)' }}/>
+                      </div>
+                    </div>
+                    <div style={{ fontSize:13, fontWeight:600, color:'var(--text-primary)', minWidth:40, textAlign:'right', flexShrink:0 }}>{item.roi}%</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+
+        {/* Row 3 */}
+        <div style={{ display:'flex', gap:'var(--layout-grid-gap)' }}>
+          {/* Risk Panel */}
+          <Card style={{ flex:'1 1 0' }}>
+            <CardHeader title="Recommendations" badge={<CountBadge count={3} variant="warning"/>}/>
+            {loading ? <SkeletonRows rows={3} height={52} gap={0}/> : (
+              <div>
+                {RECS.map((rec,i) => (
+                  <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:12, padding:'14px 0', borderBottom: i < RECS.length-1 ? '1px solid var(--border-subtle)' : 'none' }}>
+                    <div style={{ width:8, height:8, borderRadius:'var(--radius-full)', background:SEV_COLOR[rec.severity], marginTop:5, flexShrink:0, boxShadow:`0 0 6px ${SEV_COLOR[rec.severity]}60` }}/>
+                    <div style={{ flex:1 }}>
+                      <div style={{ fontSize:13, fontWeight:500, color:'var(--text-primary)', marginBottom:2 }}>{rec.label}</div>
+                      <div style={{ fontSize:11, color:'var(--text-secondary)', marginBottom:4 }}>{rec.training}</div>
+                      <a href="#" style={{ fontSize:11, color:'var(--text-link)', textDecoration:'none' }}>View Details →</a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+
+          {/* Table */}
+          <Card noPadding style={{ flex:'2 1 0' }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'16px 24px', borderBottom:'1px solid var(--border-subtle)' }}>
+              <h3 style={{ margin:0, fontSize:16, fontWeight:600, color:'var(--text-primary)' }}>Training Performance</h3>
+              <input placeholder="Search…" style={{ width:200, height:34, padding:'0 12px', background:'var(--surface-input)', border:'1px solid var(--border-default)', borderRadius:'var(--radius-md)', color:'var(--text-primary)', fontSize:13, outline:'none', fontFamily:'var(--font-sans)' }}/>
+            </div>
+            {loading ? <div style={{ padding:'var(--spacing-6)' }}><SkeletonRows rows={5} height={52} gap={1}/></div> : (
+              <div style={{ overflowX:'auto' }}>
+                <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <thead>
+                    <tr>{['Training','Completion','ROI %','KPI','Learners','Status',''].map(h => <th key={h} style={{ padding:'10px 16px', fontSize:11, fontWeight:600, color:'var(--text-tertiary)', textAlign:'left', textTransform:'uppercase', letterSpacing:'0.06em', borderBottom:'1px solid var(--border-default)', background:'var(--surface-panel)', whiteSpace:'nowrap' }}>{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {TABLE_DATA.map(row => {
+                      const cColor = row.completion >= 80 ? T.status.success : row.completion >= 50 ? T.status.warning : T.status.error;
+                      return (
+                        <tr key={row.id} onMouseEnter={e=>e.currentTarget.style.background='var(--surface-hover)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'} style={{ transition:'background var(--transition-fast)' }}>
+                          <td style={{ padding:'12px 16px', fontSize:13, borderBottom:'1px solid var(--border-subtle)', verticalAlign:'middle' }}>
+                            <div style={{ fontWeight:500 }}>{row.name}</div>
+                            <div style={{ fontSize:11, color:'var(--text-tertiary)', marginTop:2 }}>{row.dept}</div>
+                          </td>
+                          <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border-subtle)', verticalAlign:'middle' }}>
+                            <div style={{ fontSize:11, color:'var(--text-secondary)', marginBottom:4 }}>{row.completion}%</div>
+                            <div style={{ height:4, width:80, borderRadius:'var(--radius-full)', background:T.surface.elevated }}><div style={{ height:'100%', width:`${row.completion}%`, background:cColor, borderRadius:'var(--radius-full)' }}/></div>
+                          </td>
+                          <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border-subtle)', fontSize:13, fontWeight:600, color: row.roi > 0 ? 'var(--text-success)' : 'var(--text-error)' }}>{row.roi > 0 ? '+' : ''}{row.roi}%</td>
+                          <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border-subtle)' }}>
+                            <span style={{ padding:'2px 8px', borderRadius:'var(--radius-full)', fontSize:11, fontWeight:500, background: row.kpi > 0 ? T.status.successBg : T.status.errorBg, color: row.kpi > 0 ? T.text.success : T.text.error }}>{row.kpi > 0 ? '+' : ''}{row.kpi}</span>
+                          </td>
+                          <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border-subtle)', fontSize:13, color:'var(--text-secondary)' }}>{row.learners}</td>
+                          <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border-subtle)' }}><Chip label={STATUS_LABEL[row.status]} variant={STATUS_MAP[row.status]}/></td>
+                          <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border-subtle)', textAlign:'right' }}><button style={{ background:'transparent', border:'none', color:'var(--text-link)', cursor:'pointer', fontSize:13 }}>→</button></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+// ─── Training Analytics ──────────────────────────────────────────────────────
+function TrainingAnalytics() {
+  const [loading, setLoading] = useState(true);
+  const [isRefreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  const handleRefresh = () => { setRefreshing(true); setLoading(true); setTimeout(() => { setLoading(false); setRefreshing(false); }, 900); };
+
+  const deptData = [
+    { department_name:'Sales', completion_rate:94, target_rate:85 },
+    { department_name:'Management', completion_rate:88, target_rate:85 },
+    { department_name:'Customer Success', completion_rate:79, target_rate:80 },
+    { department_name:'Engineering', completion_rate:74, target_rate:80 },
+    { department_name:'Analytics', completion_rate:71, target_rate:75 },
+  ];
+
+  const statusData = [
+    { name:'On Track', value:28, color:tokens.status.success.base },
+    { name:'Completed', value:9, color:tokens.chart.tertiary },
+    { name:'At Risk', value:5, color:tokens.status.warning.base },
+    { name:'Critical', value:3, color:tokens.status.error.base },
+  ];
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1 }}>
+      <Topbar title="Training Analytics" onRefresh={handleRefresh} isRefreshing={isRefreshing} />
+      <main style={{ flex:1, padding:'var(--layout-content-y) var(--layout-content-x)', display:'flex', flexDirection:'column', gap:'var(--layout-grid-gap)', overflowY:'auto' }}>
+        <KpiRow>
+          <KpiTile label="Total Trainings" value={loading ? undefined : '47'} delta="+3 new this period" trend="up" accent="info" isLoading={loading} />
+          <KpiTile label="Avg Completion" value={loading ? undefined : '78.3%'} delta="+5.2% vs prev" trend="up" accent="success" isLoading={loading} />
+          <KpiTile label="Avg Time to Complete" value={loading ? undefined : '4.2h'} delta="-0.3h vs prev" trend="down" accent="info" isLoading={loading} />
+          <KpiTile label="At Risk Trainings" value={loading ? undefined : '5'} delta="Completion < 50%" trend="down" accent="warning" isLoading={loading} />
+        </KpiRow>
+
+        <div style={{ display:'flex', gap:'var(--layout-grid-gap)' }}>
+          <div style={{ flex:'2 1 0', minWidth:0 }}>
+            <Card style={{ height:340 }}>
+              <CardHeader title="Completion Rate by Department" subtitle="Sorted by performance · Target line shown" />
+              {loading ? <SkeletonChart height={240} /> : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={deptData} layout="vertical" margin={{ top:4, right:16, bottom:0, left:8 }}>
+                    <CartesianGrid stroke={tokens.chart.grid} strokeDasharray="3 3" horizontal={false}/>
+                    <XAxis type="number" domain={[0,100]} tick={{ fill:tokens.chart.axis, fontSize:11 }} tickLine={false} tickFormatter={v=>`${v}%`}/>
+                    <YAxis type="category" dataKey="department_name" width={110} tick={{ fill:tokens.chart.axis, fontSize:12 }} axisLine={false} tickLine={false}/>
+                    <Tooltip/>
+                    <Legend wrapperStyle={{ fontSize:tokens.typography.size.caption, paddingTop:8 }}/>
+                    <Bar dataKey="completion_rate" name="Completion %" fill={tokens.chart.primary} radius={[0,tokens.radius.sm,tokens.radius.sm,0]} maxBarSize={14}/>
+                    <Bar dataKey="target_rate" name="Target %" fill={tokens.chart.secondary} radius={[0,tokens.radius.sm,tokens.radius.sm,0]} maxBarSize={14} opacity={0.35}/>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </Card>
+          </div>
+          <div style={{ flex:'1 1 0', minWidth:0 }}>
+            <Card style={{ height:340 }}>
+              <CardHeader title="Status Distribution" subtitle="All trainings this period" />
+              {loading ? <SkeletonChart height={200} /> : (
+                <div style={{ display:'flex', flexDirection:'column', alignItems:'center' }}>
+                  <ResponsiveContainer width="100%" height={160}>
+                    <PieChart>
+                      <Pie data={statusData} cx="50%" cy="50%" innerRadius={52} outerRadius={74} paddingAngle={2} dataKey="value" strokeWidth={0}>
+                        {statusData.map((entry, index) => <Cell key={index} fill={entry.color} />)}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px 24px', width:'100%', marginTop:tokens.spacing[3] }}>
+                    {statusData.map((item) => (
+                      <div key={item.name} style={{ display:'flex', alignItems:'center', gap:tokens.spacing[2] }}>
+                        <div style={{ width:8, height:8, borderRadius:tokens.radius.full, background:item.color, flexShrink:0 }}/>
+                        <span style={{ fontSize:tokens.typography.size.caption, color:'var(--text-secondary)' }}>{item.name}</span>
+                        <span style={{ fontSize:tokens.typography.size.caption, color:'var(--text-primary)', fontWeight:tokens.typography.weight.semibold, marginLeft:'auto' }}>{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
+
+        <Card noPadding>
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'16px 24px', borderBottom:'1px solid var(--border-subtle)' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:'var(--spacing-3)' }}>
+              <h3 style={{ margin:0, fontSize:'var(--text-size-h3)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-primary)' }}>Training Detail</h3>
+              <CountBadge count={7} variant="info" />
+            </div>
+            <input placeholder="Search by name or department…" style={{ width:260, height:36, padding:'0 var(--spacing-4)', background:'var(--surface-input)', border:'1px solid var(--border-default)', borderRadius:'var(--radius-md)', color:'var(--text-primary)', fontSize:'var(--text-size-body-sm)', outline:'none', fontFamily:'var(--font-sans)' }}/>
+          </div>
+          {loading ? <div style={{ padding:'var(--spacing-6)' }}><SkeletonRows rows={6} height={52} gap={1}/></div> : (
+            <div style={{ overflowX:'auto' }}>
+              <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                <thead>
+                  <tr>
+                    {['Training','Enrolled','Completion','Avg Time','KPI Impact','ROI','Status',''].map(h => <th key={h} style={{ padding:'var(--spacing-3) var(--spacing-4)', fontSize:'var(--text-size-label)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-tertiary)', textAlign:'left', textTransform:'uppercase', letterSpacing:'0.06em', borderBottom:'1px solid var(--border-default)', background:'var(--surface-panel)', whiteSpace:'nowrap' }}>{h}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {TABLE_DATA.map((row) => {
+                    const completionColor = row.completion >= 80 ? tokens.status.success.base : row.completion >= 50 ? tokens.status.warning.base : tokens.status.error.base;
+                    return (
+                      <tr key={row.id} onMouseEnter={e=>e.currentTarget.style.background='var(--surface-hover)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'} style={{ transition:'background var(--transition-fast)' }}>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', fontSize:'var(--text-size-body-sm)', color:'var(--text-primary)', borderBottom:'1px solid var(--border-subtle)', verticalAlign:'middle' }}>
+                          <div style={{ fontWeight:'var(--font-weight-medium)' }}>{row.name}</div>
+                          <div style={{ fontSize:'var(--text-size-caption)', color:'var(--text-tertiary)', marginTop:2 }}>{row.dept}</div>
+                        </td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', color:'var(--text-secondary)', borderBottom:'1px solid var(--border-subtle)' }}>{row.learners}</td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', borderBottom:'1px solid var(--border-subtle)' }}>
+                          <div style={{ marginBottom:4, fontSize:'var(--text-size-caption)', color:'var(--text-secondary)' }}>{row.completion}%</div>
+                          <div style={{ height:4, borderRadius:'var(--radius-full)', background:'var(--surface-elevated)' }}>
+                            <div style={{ height:'100%', width:`${row.completion}%`, background:completionColor, borderRadius:'var(--radius-full)' }}/>
+                          </div>
+                        </td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', color:'var(--text-secondary)', fontFamily:'var(--font-mono)', borderBottom:'1px solid var(--border-subtle)' }}>4.2h</td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', borderBottom:'1px solid var(--border-subtle)' }}>
+                          <span style={{ padding:'2px 8px', borderRadius:'var(--radius-full)', fontSize:'var(--text-size-caption)', fontWeight:'var(--font-weight-medium)', background:row.kpi>0 ? 'var(--status-success-bg)' : 'var(--status-error-bg)', color:row.kpi>0 ? 'var(--text-success)' : 'var(--text-error)' }}>{row.kpi>0 ? '+' : ''}{row.kpi}</span>
+                        </td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', fontWeight:'var(--font-weight-semibold)', color:row.roi>0 ? 'var(--text-success)' : 'var(--text-error)', borderBottom:'1px solid var(--border-subtle)' }}>{row.roi>0 ? '+' : ''}{row.roi}%</td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', borderBottom:'1px solid var(--border-subtle)' }}><Chip label={STATUS_LABEL[row.status]} variant={STATUS_MAP[row.status]}/></td>
+                        <td style={{ padding:'var(--spacing-3) var(--spacing-4)', textAlign:'right', borderBottom:'1px solid var(--border-subtle)' }}><button style={{ background:'transparent', border:'none', color:'var(--text-link)', cursor:'pointer', fontSize:'var(--text-size-body-sm)' }}>→</button></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </main>
+    </div>
+  );
+}
+
+// ─── ROI Detail ──────────────────────────────────────────────────────────────
+function RoiDetail() {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  const kpiTrendData = KPI_TREND.map(d => ({ period_label: d.w, kpi_delta_normalized: d.delta }));
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1 }}>
+      <Topbar title="ROI Detail" />
+      <main style={{ flex:1, padding:'var(--layout-content-y) var(--layout-content-x)', display:'flex', flexDirection:'column', gap:'var(--layout-grid-gap)', overflowY:'auto' }}>
+        <KpiRow>
+          <KpiTile label="ROI Score" value={loading ? undefined : '142%'} delta="+18.4% vs prev" trend="up" subtitle="((Benefit − Cost) / Cost) × 100" accent="success" isLoading={loading} />
+          <KpiTile label="Total Benefit" value={loading ? undefined : '€84.2K'} delta="Weighted KPI attribution" trend="up" accent="success" isLoading={loading} />
+          <KpiTile label="Training Cost" value={loading ? undefined : '€34.4K'} delta="Direct + indirect" trend="flat" accent="neutral" isLoading={loading} />
+          <KpiTile label="Correlation (r)" value={loading ? undefined : '0.78'} delta="n=48 samples · Pearson" trend="up" accent="success" isLoading={loading} />
+        </KpiRow>
+
+        <div style={{ display:'flex', gap:'var(--layout-grid-gap)' }}>
+          <div style={{ flex:'2 1 0', minWidth:0 }}>
+            <Card style={{ height:340 }}>
+              <CardHeader title="KPI Delta — Post-Training vs Baseline" subtitle="30-day lag period applied · Wk +1 = first post-lag week" />
+              {loading ? <SkeletonChart height={230} /> : (
+                <ResponsiveContainer width="100%" height={230}>
+                  <AreaChart data={kpiTrendData} margin={{ top:8, right:16, bottom:0, left:0 }}>
+                    <defs>
+                      <linearGradient id="kpiGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%"  stopColor={tokens.chart.primary} stopOpacity={0.18}/>
+                        <stop offset="95%" stopColor={tokens.chart.primary} stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke={tokens.chart.grid} strokeDasharray="3 3" vertical={false}/>
+                    <XAxis dataKey="period_label" tick={{ fill:tokens.chart.axis, fontSize:11 }} axisLine={{ stroke:tokens.chart.grid }} tickLine={false}/>
+                    <YAxis tick={{ fill:tokens.chart.axis, fontSize:11 }} axisLine={false} tickLine={false} tickFormatter={v=>v.toFixed(0)}/>
+                    <Tooltip/>
+                    <Area type="monotone" dataKey="kpi_delta_normalized" name="KPI Delta (norm.)" stroke={tokens.chart.primary} strokeWidth={2} fill="url(#kpiGradient)" dot={false}/>
+                    <Legend wrapperStyle={{ fontSize:tokens.typography.size.caption, paddingTop:8 }}/>
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
+            </Card>
+          </div>
+          <div style={{ flex:'1 1 0', minWidth:0 }}>
+            <Card style={{ height:340 }}>
+              <CardHeader title="Attribution Breakdown" subtitle="Benefit per KPI mapping · Weighted linear attribution" />
+              {loading ? <SkeletonRows rows={4} height={44} gap={0}/> : (
+                <div>
+                  {ATTRIBUTION.map((item, index) => (
+                    <div key={item.kpi} style={{ display:'flex', alignItems:'center', gap:'var(--spacing-3)', padding:'var(--spacing-3) 0', borderBottom:index<ATTRIBUTION.length-1 ? '1px solid var(--border-subtle)' : 'none' }}>
+                      <div style={{ flex:1, minWidth:0 }}>
+                        <div style={{ fontSize:'var(--text-size-body-sm)', fontWeight:'var(--font-weight-medium)', color:'var(--text-primary)', marginBottom:3 }}>{item.kpi}</div>
+                        <div style={{ fontSize:'var(--text-size-caption)', color:'var(--text-tertiary)', fontFamily:'var(--font-mono)' }}>Δ18.4 × €{item.factor}/unit × {item.weight}%</div>
+                      </div>
+                      <div style={{ padding:'2px 8px', background:'var(--status-info-bg)', borderRadius:'var(--radius-full)', fontSize:'var(--text-size-caption)', color:'var(--text-link)', fontWeight:'var(--font-weight-medium)', flexShrink:0 }}>{item.weight}%</div>
+                      <div style={{ fontSize:'var(--text-size-body-sm)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-success)', minWidth:60, textAlign:'right', flexShrink:0 }}>€{(item.benefit/1000).toFixed(0)}K</div>
+                    </div>
+                  ))}
+                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'var(--spacing-3) var(--spacing-4)', marginTop:'var(--spacing-2)', background:'var(--surface-elevated)', borderRadius:'var(--radius-md)', border:'1px solid var(--border-strong)' }}>
+                    <span style={{ fontSize:'var(--text-size-body-sm)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-primary)' }}>Total Benefit</span>
+                    <span style={{ fontSize:'var(--text-size-h3)', fontWeight:'var(--font-weight-bold)', color:'var(--text-success)' }}>€84.2K</span>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+// ─── Team Lead View ──────────────────────────────────────────────────────────
+function TeamLeadView() {
+  const [loading, setLoading] = useState(true);
+  const [isRefreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  const handleRefresh = () => { setRefreshing(true); setLoading(true); setTimeout(() => { setLoading(false); setRefreshing(false); }, 900); };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1 }}>
+      <Topbar title="My Team" teamBadge="Sales Team Alpha · 22 members" onRefresh={handleRefresh} isRefreshing={isRefreshing} />
+      <main style={{ flex:1, padding:'var(--layout-content-y) var(--layout-content-x)', display:'flex', flexDirection:'column', gap:'var(--layout-grid-gap)', overflowY:'auto' }}>
+        <KpiRow>
+          <KpiTile label="Team Completion" value={loading ? undefined : '83.4%'} delta="+6.1% vs prev" trend="up" accent="success" isLoading={loading} />
+          <KpiTile label="Team ROI" value={loading ? undefined : '128%'} delta="Across all trainings" trend="up" accent="success" isLoading={loading} />
+          <KpiTile label="Members Active" value={loading ? undefined : '18 / 22'} delta="4 not enrolled" trend="down" accent="warning" isLoading={loading} />
+          <KpiTile label="Overdue" value={loading ? undefined : '3'} delta="Trainings past deadline" trend="down" accent="error" isLoading={loading} />
+        </KpiRow>
+
+        <div style={{ display:'flex', gap:'var(--layout-grid-gap)' }}>
+          <div style={{ flex:'2 1 0', minWidth:0 }}>
+            <Card style={{ height:340 }}>
+              <CardHeader title="Team Completion Trend" subtitle="My team vs organization average" />
+              {loading ? <SkeletonChart height={240}/> : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <LineChart data={TEAM_TREND} margin={{ top:8, right:16, bottom:0, left:0 }}>
+                    <CartesianGrid stroke={tokens.chart.grid} strokeDasharray="3 3" vertical={false}/>
+                    <XAxis dataKey="p" tick={{ fill:tokens.chart.axis, fontSize:11 }} axisLine={{ stroke:tokens.chart.grid }} tickLine={false}/>
+                    <YAxis tick={{ fill:tokens.chart.axis, fontSize:11 }} axisLine={false} tickLine={false} tickFormatter={v=>`${v}%`} domain={[50,100]}/>
+                    <Tooltip/>
+                    <Legend wrapperStyle={{ fontSize:tokens.typography.size.caption, paddingTop:8 }}/>
+                    <ReferenceLine y={80} stroke={tokens.status.warning.base} strokeDasharray="3 3" label={{ value:'Target 80%', fill:tokens.status.warning.base, fontSize:10 }}/>
+                    <Line type="monotone" dataKey="team" name="My Team" stroke={tokens.chart.primary} strokeWidth={2.5} dot={false}/>
+                    <Line type="monotone" dataKey="org" name="Org Avg" stroke={tokens.chart.secondary} strokeWidth={1.5} strokeDasharray="4 4" dot={false}/>
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </Card>
+          </div>
+          <div style={{ flex:'1 1 0', minWidth:0 }}>
+            <Card style={{ height:340, display:'flex', flexDirection:'column' }}>
+              <CardHeader title="Member Progress" subtitle="Ranked by completion rate — Team Lead only" />
+              <div style={{ flex:1, overflowY:'auto' }}>
+                {loading ? <SkeletonRows rows={6} height={40} gap={4}/> : (
+                  <div>
+                    {MEMBERS.map((member, index) => (
+                      <div key={member.rank} style={{ display:'flex', alignItems:'center', gap:'var(--spacing-3)', padding:'var(--spacing-2) 0', borderBottom:index<MEMBERS.length-1 ? '1px solid var(--border-subtle)' : 'none' }}>
+                        <div style={{ width:22, height:22, borderRadius:tokens.radius.full, flexShrink:0, background:member.rank===1 ? tokens.status.success.bg : tokens.surface.elevated, display:'flex', alignItems:'center', justifyContent:'center', fontSize:tokens.typography.size.caption, fontWeight:tokens.typography.weight.bold, color:member.rank===1 ? tokens.text.success : tokens.text.tertiary }}>{member.rank}</div>
+                        <div style={{ width:30, height:30, borderRadius:tokens.radius.full, flexShrink:0, background:tokens.chart.primary+'30', border:'1px solid '+tokens.chart.primary+'40', display:'flex', alignItems:'center', justifyContent:'center', fontSize:tokens.typography.size.caption, fontWeight:tokens.typography.weight.bold, color:tokens.chart.primary }}>{member.initials}</div>
+                        <div style={{ flex:1, minWidth:0 }}>
+                          <div style={{ fontSize:tokens.typography.size.bodySm, fontWeight:tokens.typography.weight.medium, color:tokens.text.primary, marginBottom:4 }}>{member.name}</div>
+                          <div style={{ height:4, borderRadius:tokens.radius.full, background:tokens.surface.elevated, overflow:'hidden' }}>
+                            <div style={{ height:'100%', width:`${member.completion}%`, background:member.completion>=80 ? tokens.status.success.base : member.completion>=60 ? tokens.status.warning.base : tokens.status.error.base, borderRadius:tokens.radius.full }}/>
+                          </div>
+                        </div>
+                        <div style={{ fontSize:tokens.typography.size.bodySm, fontWeight:tokens.typography.weight.semibold, color:tokens.text.primary, minWidth:36, textAlign:'right', flexShrink:0 }}>{member.completion}%</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+// ─── GDPR Management ──────────────────────────────────────────────────────────
+function GdprManagement() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setIsLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1 }}>
+      <div style={{ height:'var(--layout-topbar-height)', background:'var(--surface-topbar)', borderBottom:'1px solid var(--border-subtle)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 var(--spacing-8)', flexShrink:0 }}>
+        <div>
+          <h2 style={{ margin:0, fontSize:'var(--text-size-h3)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-primary)' }}>GDPR Management</h2>
+          <p style={{ margin:0, fontSize:'var(--text-size-body-sm)', color:'var(--text-tertiary)', marginTop:2 }}>Data protection compliance & audit trail</p>
+        </div>
+        <button style={{ display:'flex', alignItems:'center', gap:'var(--spacing-2)', padding:'8px 16px', borderRadius:'var(--radius-md)', border:'1px solid var(--border-default)', background:'transparent', color:'var(--text-secondary)', fontSize:'var(--text-size-body-sm)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>
+          <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Export Report
+        </button>
+      </div>
+
+      <div style={{ flex:1, overflowY:'auto', padding:'var(--spacing-8)' }}>
+        <KpiRow>
+          <KpiTile label="Data Subjects" value={isLoading ? undefined : '1,247'} delta="+12 this month" trend="up" accent="info" isLoading={isLoading} />
+          <KpiTile label="Pending Deletions" value={isLoading ? undefined : '3'} delta="−5 vs last month" trend="down" accent="warning" isLoading={isLoading} subtitle="SLA: 30 days" />
+          <KpiTile label="Consents Active" value={isLoading ? undefined : '93.8%'} delta="+1.1pp" trend="up" accent="success" isLoading={isLoading} />
+          <KpiTile label="Avg. Retention" value={isLoading ? undefined : '365 d'} delta="—" trend="flat" accent="neutral" isLoading={isLoading} subtitle="Configured per category" />
+        </KpiRow>
+
+        <div style={{ display:'grid', gridTemplateColumns:'1fr minmax(0,340px)', gap:'var(--spacing-6)', marginBottom:'var(--spacing-6)' }}>
+          <Card>
+            <CardHeader title="Data Retention by Category" subtitle="Configured retention periods in days" />
+            {isLoading ? <SkeletonChart height={220}/> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={[
+                  { category:'Training Records', days:730, maxDays:730 },
+                  { category:'LMS Activity Logs', days:365, maxDays:730 },
+                  { category:'Performance KPIs', days:365, maxDays:730 },
+                  { category:'Personal Data', days:180, maxDays:730 },
+                  { category:'Anonymized Data', days:730, maxDays:730 },
+                ]} layout="vertical" margin={{ top:0, right:24, bottom:0, left:0 }}>
+                  <XAxis type="number" domain={[0,730]} tick={{ fill:'var(--text-tertiary)', fontSize:11 }} tickLine={false} axisLine={false}/>
+                  <YAxis dataKey="category" type="category" tick={{ fill:'var(--text-secondary)', fontSize:11 }} tickLine={false} axisLine={false} width={140}/>
+                  <Bar dataKey="days" fill="var(--chart-primary)" opacity={0.8} radius={[0,4,4,0]}/>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader title="Consent Status" subtitle="Distribution across all subjects" />
+            {isLoading ? <SkeletonChart height={220}/> : (
+              <div>
+                <div style={{ height:160, position:'relative' }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={[{ name:'Active', value:1174, color:'var(--status-success-text)' }, { name:'Withdrawn', value:52, color:'var(--status-error-text)' }, { name:'Pending Review', value:21, color:'var(--status-warning-text)' }]} cx="50%" cy="50%" innerRadius={64} outerRadius={88} dataKey="value" strokeWidth={0}>
+                        {[{ name:'Active', value:1174, color:'var(--status-success-text)' }, { name:'Withdrawn', value:52, color:'var(--status-error-text)' }, { name:'Pending Review', value:21, color:'var(--status-warning-text)' }].map((entry, i) => <Cell key={i} fill={entry.color} opacity={0.85} />)}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div style={{ position:'absolute', top:'50%', left:'50%', transform:'translate(-50%,-50%)', textAlign:'center', pointerEvents:'none' }}>
+                    <div style={{ fontSize:'var(--text-size-kpi)', fontWeight:'var(--font-weight-bold)', color:'var(--text-primary)', lineHeight:1 }}>1,247</div>
+                    <div style={{ fontSize:'var(--text-size-caption)', color:'var(--text-tertiary)', marginTop:2 }}>subjects</div>
+                  </div>
+                </div>
+                <div style={{ display:'flex', flexDirection:'column', gap:'var(--spacing-2)', marginTop:'var(--spacing-4)' }}>
+                  {[{ name:'Active', value:1174, color:'var(--status-success-text)' }, { name:'Withdrawn', value:52, color:'var(--status-error-text)' }, { name:'Pending Review', value:21, color:'var(--status-warning-text)' }].map((entry, i) => (
+                    <div key={i} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'var(--spacing-3)' }}>
+                      <div style={{ display:'flex', alignItems:'center', gap:'var(--spacing-2)' }}>
+                        <div style={{ width:8, height:8, borderRadius:'50%', background:entry.color, flexShrink:0 }}/>
+                        <span style={{ fontSize:'var(--text-size-body-sm)', color:'var(--text-secondary)' }}>{entry.name}</span>
+                      </div>
+                      <span style={{ fontSize:'var(--text-size-body-sm)', fontWeight:'var(--font-weight-medium)', color:'var(--text-primary)', fontFamily:'var(--font-mono)' }}>{entry.value.toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Card>
+        </div>
+
+        <Card style={{ marginBottom:'var(--spacing-6)' }}>
+          <CardHeader title="Deletion Request Queue" subtitle="GDPR Art. 17 — Right to Erasure" badge={<span style={{ fontSize:'var(--text-size-caption)', color:'var(--text-warning)' }}>3 pending</span>} />
+          {isLoading ? <SkeletonRows rows={5}/> : <div style={{ fontSize:'var(--text-size-body-sm)', color:'var(--text-secondary)', padding:'var(--spacing-4)' }}>3 pending deletion requests (2 overdue)</div>}
+        </Card>
+
+        <Card>
+          <CardHeader title="Data Access Audit Log" subtitle="Immutable record of all data access events" />
+          {isLoading ? <SkeletonRows rows={5}/> : <div style={{ fontSize:'var(--text-size-body-sm)', color:'var(--text-secondary)', padding:'var(--spacing-4)' }}>6 recent audit events logged</div>}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ─── Cohort Analysis ──────────────────────────────────────────────────────────
+function CohortAnalysis() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [selected, setSelected] = useState(['c1', 'c2', 'c3']);
+
+  useEffect(() => {
+    const t = setTimeout(() => setIsLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  const allCohorts = [
+    { id:'c1', name:'Q1 2025 Leadership', completionRate:92, avgRoi:31.2 },
+    { id:'c2', name:'Q2 2025 Digital', completionRate:87, avgRoi:24.8 },
+    { id:'c3', name:'Q3 2025 Sales', completionRate:94, avgRoi:38.5 },
+    { id:'c4', name:'Q4 2025 Data Lit.', completionRate:71, avgRoi:19.4 },
+    { id:'c5', name:'Q1 2026 Innovation', completionRate:48, avgRoi:12.1 },
+  ];
+
+  const selectedCohorts = allCohorts.filter(c => selected.includes(c.id));
+  const avgCompletion = selectedCohorts.length ? (selectedCohorts.reduce((s, c) => s + c.completionRate, 0) / selectedCohorts.length).toFixed(1) : '—';
+  const avgRoi = selectedCohorts.length ? (selectedCohorts.reduce((s, c) => s + c.avgRoi, 0) / selectedCohorts.length).toFixed(1) : '—';
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1 }}>
+      <div style={{ height:'var(--layout-topbar-height)', background:'var(--surface-topbar)', borderBottom:'1px solid var(--border-subtle)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 var(--spacing-8)', flexShrink:0, gap:'var(--spacing-6)' }}>
+        <div style={{ flexShrink:0 }}>
+          <h2 style={{ margin:0, fontSize:'var(--text-size-h3)', fontWeight:'var(--font-weight-semibold)', color:'var(--text-primary)' }}>Cohort Analysis</h2>
+          <p style={{ margin:0, fontSize:'var(--text-size-body-sm)', color:'var(--text-tertiary)', marginTop:2 }}>Compare training cohorts across time and skills</p>
+        </div>
+
+        <div style={{ display:'flex', gap:'var(--spacing-2)', flexWrap:'wrap' }}>
+          {allCohorts.slice(0, 4).map((c, i) => {
+            const isActive = selected.includes(c.id);
+            return (
+              <button key={c.id} onClick={() => setSelected(prev => prev.includes(c.id) ? prev.filter(x => x !== c.id) : prev.length < 4 ? [...prev, c.id] : prev)} style={{ display:'flex', alignItems:'center', gap:6, padding:'4px 12px', borderRadius:'var(--radius-full)', border:'1px solid', borderColor:isActive ? 'var(--border-accent)' : 'var(--border-default)', background:isActive ? 'var(--surface-accent)' : 'transparent', cursor:'pointer', fontFamily:'var(--font-sans)', fontSize:'var(--text-size-body-sm)', color:isActive ? 'var(--text-link)' : 'var(--text-secondary)', transition:'all var(--transition-fast)' }}>
+                <div style={{ width:8, height:8, borderRadius:'50%', background:isActive ? ['#60a5fa','#a78bfa','#34d399','#fb923c'][i] : 'var(--border-default)', flexShrink:0 }}/>
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display:'flex', gap:'var(--spacing-3)', flexShrink:0 }}>
+          <select style={{ padding:'6px 12px', borderRadius:'var(--radius-md)', border:'1px solid var(--border-default)', background:'var(--surface-elevated)', color:'var(--text-secondary)', fontSize:'var(--text-size-body-sm)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>
+            <option>12 months</option>
+            <option>6 months</option>
+            <option>24 months</option>
+          </select>
+          <button style={{ padding:'6px 14px', borderRadius:'var(--radius-md)', border:'1px solid var(--border-default)', background:'transparent', color:'var(--text-secondary)', fontSize:'var(--text-size-body-sm)', cursor:'pointer', fontFamily:'var(--font-sans)' }}>Export</button>
+        </div>
+      </div>
+
+      <div style={{ flex:1, overflowY:'auto', padding:'var(--spacing-8)' }}>
+        <KpiRow>
+          <KpiTile label="Cohorts Selected" value={isLoading ? undefined : String(selectedCohorts.length)} delta={`of ${allCohorts.length} total`} trend="flat" accent="neutral" isLoading={isLoading} />
+          <KpiTile label="Avg. Completion Rate" value={isLoading ? undefined : `${avgCompletion}%`} delta="+4.2pp vs prev period" trend="up" accent="info" isLoading={isLoading} />
+          <KpiTile label="Avg. ROI Delta" value={isLoading ? undefined : `+${avgRoi}%`} delta="+3.8pp" trend="up" accent="success" isLoading={isLoading} />
+          <KpiTile label="Skill Acquisition" value={isLoading ? undefined : '71.2%'} delta="+2.9pp" trend="up" accent="info" isLoading={isLoading} />
+        </KpiRow>
+
+        <div style={{ display:'grid', gridTemplateColumns:'1fr minmax(0,380px)', gap:'var(--spacing-6)', marginBottom:'var(--spacing-6)' }}>
+          <Card>
+            <CardHeader title="Completion Rate Over Time" subtitle="% of cohort members completed — by month" />
+            {isLoading ? <SkeletonChart height={220}/> : selected.length === 0 ? <EmptyState message="Select cohorts above to compare" /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <LineChart data={[{ month:'Jan', c1:22 }, { month:'Feb', c1:45 }, { month:'Mar', c1:68 }, { month:'Apr', c1:85, c2:18 }, { month:'May', c1:92, c2:44 }, { month:'Jun', c1:92, c2:71 }]} margin={{ top:8, right:16, bottom:0, left:-16 }}>
+                  <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="4 4" vertical={false}/>
+                  <XAxis dataKey="month" tick={{ fill:'var(--text-tertiary)', fontSize:11 }} tickLine={false} axisLine={false}/>
+                  <YAxis domain={[0,100]} tick={{ fill:'var(--text-tertiary)', fontSize:11 }} tickLine={false} axisLine={false} tickFormatter={v=>`${v}%`}/>
+                  <Tooltip/>
+                  {selectedCohorts.map((c, i) => <Line key={c.id} type="monotone" dataKey={c.id} name={c.name} stroke={['#60a5fa','#a78bfa','#34d399','#fb923c'][i]} strokeWidth={2} dot={{ r:3, fill:['#60a5fa','#a78bfa','#34d399','#fb923c'][i], strokeWidth:0 }} connectNulls/>)}
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader title="ROI Comparison by Cohort" subtitle="KPI improvement after training" />
+            {isLoading ? <SkeletonChart height={220}/> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={[{ cohort:'Q1 Leadership', after:31.2 }, { cohort:'Q2 Digital', after:24.8 }, { cohort:'Q3 Sales', after:38.5 }, { cohort:'Q4 Data Lit.', after:19.4 }]} margin={{ top:8, right:8, bottom:0, left:-16 }}>
+                  <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="4 4" vertical={false}/>
+                  <XAxis dataKey="cohort" tick={{ fill:'var(--text-tertiary)', fontSize:10 }} tickLine={false} axisLine={false}/>
+                  <YAxis tick={{ fill:'var(--text-tertiary)', fontSize:11 }} tickLine={false} axisLine={false} tickFormatter={v=>`${v}%`}/>
+                  <Tooltip/>
+                  <Bar dataKey="after" name="ROI (after)" fill="#60a5fa" opacity={0.85} radius={[4,4,0,0]}/>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader title="Cohort Performance Summary" subtitle="Click a row to expand member details" />
+          {isLoading ? <SkeletonRows rows={5}/> : (
+            <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'var(--text-size-body-sm)' }}>
+              <thead>
+                <tr style={{ borderBottom:'1px solid var(--border-subtle)' }}>
+                  {['Cohort','Training','Start Date','Members','Completion','Avg. KPI Δ','Avg. ROI','Status'].map(h => (
+                    <th key={h} style={{ padding:'8px 12px', textAlign:'left', color:'var(--text-tertiary)', fontWeight:'var(--font-weight-medium)', fontSize:'var(--text-size-caption)', whiteSpace:'nowrap' }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {allCohorts.map(c => (
+                  <tr key={c.id} style={{ borderBottom:'1px solid var(--border-subtle)' }} onMouseEnter={e=>e.currentTarget.style.background='var(--surface-elevated)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                    <td style={{ padding:'10px 12px', color:'var(--text-primary)', fontWeight:'var(--font-weight-medium)' }}>{c.name}</td>
+                    <td style={{ padding:'10px 12px', color:'var(--text-secondary)' }}>Training</td>
+                    <td style={{ padding:'10px 12px', color:'var(--text-secondary)' }}>2025-01-15</td>
+                    <td style={{ padding:'10px 12px', color:'var(--text-primary)', fontFamily:'var(--font-mono)' }}>24</td>
+                    <td style={{ padding:'10px 12px', minWidth:140 }}>
+                      <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                        <div style={{ flex:1, height:6, borderRadius:3, background:'var(--border-default)', overflow:'hidden' }}>
+                          <div style={{ height:'100%', width:`${c.completionRate}%`, borderRadius:3, background:c.completionRate>=80 ? 'var(--status-success-text)' : c.completionRate>=50 ? 'var(--chart-primary)' : 'var(--status-warning-text)', transition:'width 0.4s ease' }}/>
+                        </div>
+                        <span style={{ fontSize:'var(--text-size-body-sm)', color:'var(--text-secondary)', fontFamily:'var(--font-mono)', width:36, textAlign:'right' }}>{c.completionRate}%</span>
+                      </div>
+                    </td>
+                    <td style={{ padding:'10px 12px', color:'var(--text-secondary)' }}>14.2</td>
+                    <td style={{ padding:'10px 12px', color:'var(--text-success)', fontWeight:'var(--font-weight-medium)' }}>+{c.avgRoi}%</td>
+                    <td style={{ padding:'10px 12px' }}><Chip label={c.completionRate >= 80 ? 'Completed' : 'Active'} variant={c.completionRate >= 80 ? 'success' : 'info'}/></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ─── App Shell ────────────────────────────────────────────────────────────────
+const DEFAULT_USER = { initials:'JD', name:'Jane Doe', role:'Learning Manager' };
+
+function App() {
+  const [active, setActive] = useState('overview');
+
+  const screens = {
+    overview: ExecutiveDashboard,
+    training: TrainingAnalytics,
+    roi: RoiDetail,
+    teams: TeamLeadView,
+    gdpr: GdprManagement,
+    cohorts: CohortAnalysis,
+  };
+
+  const Screen = screens[active] || ExecutiveDashboard;
+
+  return (
+    <div style={{ display:'flex', height:'100vh', background:'var(--surface-page)' }}>
+      <Sidebar active={active} onNav={setActive} user={DEFAULT_USER} />
+      <main style={{ marginLeft:'var(--layout-sidebar-width)', display:'flex', flexDirection:'column', flex:1, overflow:'hidden' }}>
+        <ErrorBoundary>
+          <Screen />
+        </ErrorBoundary>
+      </main>
+      <div id="screen-switcher">
+        {['overview', 'roi', 'training', 'teams', 'gdpr', 'cohorts'].map(id => (
+          <button key={id} className="screen-btn" style={{ ...(active === id && { background:'var(--status-info-bg)', borderColor:'var(--border-focus)', color:'var(--text-link)' }) }} onClick={() => setActive(id)}>
+            {id === 'overview' ? '🏠 Overview' : id === 'roi' ? '📊 ROI' : id === 'training' ? '🎓 Training' : id === 'teams' ? '👥 Teams' : id === 'gdpr' ? '🔒 GDPR' : '📈 Cohorts'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<style>
+@keyframes z-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</style>
+
+</body>
+</html>
